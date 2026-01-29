@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>金幣礦山 - 人生選擇遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Microsoft JhengHei', '黑體', Arial, sans-serif;
+            background: #1a1a2e;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.5;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.5) 100%);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 16px;
+            padding-top: 70px;
+            padding-bottom: 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.5);
+            border-radius: 3px;
+        }
+
+        .scene-number {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.3;
+        }
+
+        .scene-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .story-image {
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-size: cover;
+            background-position: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .story-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #333;
+            text-align: left;
+            background: rgba(245, 247, 250, 0.85);
+            padding: 14px;
+            border-radius: 10px;
+            border-left: 4px solid #d4af37;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            padding: 14px 16px;
+            font-size: 14px;
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #d4af37 0%, #e6c200 100%);
+            color: #1a1a2e;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+            text-align: left;
+            padding-left: 28px;
+            position: relative;
+            width: 100%;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            word-break: break-word;
+            white-space: normal;
+            touch-action: manipulation;
+        }
+
+        .choice-btn::before {
+            content: "▶";
+            position: absolute;
+            left: 12px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .choice-btn:active {
+            background: linear-gradient(135deg, #e6c200 0%, #f4d03f 100%);
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(212, 175, 55, 0.5);
+        }
+
+        .ending-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            padding-bottom: 20px;
+        }
+
+        .ending-image-container {
+            width: 100%;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ending-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .ending-content-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ending-title {
+            font-size: 22px;
+            color: #1a1a2e;
+            margin: 0;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .ending-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            margin: 0;
+            background: rgba(245, 247, 250, 0.85);
+            padding: 14px;
+            border-radius: 12px;
+            text-align: left;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .bible-verse {
+            font-size: 13px;
+            color: #c0392b;
+            font-weight: bold;
+            margin: 12px 0;
+            font-style: italic;
+            background: rgba(255, 240, 245, 0.9);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #c0392b;
+            line-height: 1.7;
+            text-align: left;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .ending-reflection {
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+            margin: 12px 0;
+            line-height: 1.7;
+            text-align: left;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .restart-btn {
+            padding: 14px 24px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            width: 100%;
+            min-height: 50px;
+            touch-action: manipulation;
+        }
+
+        .restart-btn:active {
+            background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+            transform: scale(0.98);
+        }
+
+        .stats-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: max(12px, env(safe-area-inset-top)) 12px 8px 12px;
+            z-index: 100;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .coin-counter {
+            background: rgba(212, 175, 55, 0.9);
+            color: #1a1a2e;
+        }
+
+        .hearts {
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+        }
+
+        .progress-bar {
+            background: rgba(100, 100, 100, 0.8);
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .content {
+                padding: 12px;
+                padding-top: 70px;
+                padding-bottom: 12px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+
+            .story-image {
+                height: 220px;
+                border-radius: 10px;
+            }
+
+            .story-text {
+                font-size: 14px;
+                line-height: 1.6;
+                padding: 12px;
+            }
+
+            .choice-btn {
+                font-size: 13px;
+                padding: 12px 14px;
+                padding-left: 26px;
+                min-height: 48px;
+            }
+
+            .ending-image-container {
+                height: 200px;
+            }
+
+            .ending-title {
+                font-size: 20px;
+            }
+
+            .ending-content {
+                font-size: 13px;
+                line-height: 1.7;
+            }
+
+            .stats-bar {
+                padding: max(10px, env(safe-area-inset-top)) 10px 8px 10px;
+                font-size: 12px;
+                gap: 6px;
+            }
+
+            .stat-item {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+
+            .bible-verse {
+                font-size: 12px;
+                line-height: 1.6;
+                padding: 10px;
+            }
+
+            .ending-reflection {
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .restart-btn {
+                padding: 12px 20px;
+                font-size: 15px;
+                min-height: 48px;
+                margin-top: 12px;
+            }
+        }
+
+        .scene-transition {
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="background" id="background"></div>
+        <div class="background-overlay"></div>
+        <div class="stats-bar">
+            <div class="stat-item hearts" id="hearts">❤️ 0</div>
+            <div class="stat-item coin-counter" id="coinCounter">🪙 0</div>
+            <div class="stat-item progress-bar" id="progress">進度: 1/14</div>
+        </div>
+        <div class="content" id="content"></div>
+    </div>
+
+    <script>
+        // Export game data for external use
+        const gameData = [
+            {
+                id: 0,
+                title: "礦山的呼喚",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b0869766-aa15-4cd7-9293-209cec248a76.png",
+                text: "你是一位來自貧困鄉村的年輕人，多年來為了養家糊口而四處奔波。一個陌生人告訴你，在山區深處有一座古老的金幣礦山，據說蘊藏著無限的財富，每一個進去的人都有機會改變自己的命運。經過長途跋涉，你終於站在了礦山的入口前。洞穴的入口被厚重的石壁包圍，裡面閃耀著金色的光芒，彷彿在召喚著你。遠處傳來同伴的聲音——還有其他人也被這個承諾吸引來了。這座礦山就像一個巨大的賭場，每個人都在賭上自己的一切。你深呼吸一口氣，準備踏入這個神秘的世界。你能感受到一股神秘的力量在引導著你做出最初的選擇。這一刻，你的人生將朝著完全不同的方向發展...",
+                choices: [
+                    { text: "貪心地想：我要盡快挖到最多的金幣！", next: 1, type: "greedy" },
+                    { text: "務實地想：我應該適度挖礦，也要幫助同伴", next: 2, type: "balanced" },
+                    { text: "擔心地想：這裡看起來很危險，但我會保護大家", next: 3, type: "caring" }
+                ]
+            },
+            {
+                id: 1,
+                title: "競爭激烈",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/21d33974-6a8e-40e8-80d8-a8ce00df9ebb.png",
+                text: "你看到其他挖礦者也在競爭。一個年長的礦工看起來很疲勞，坐在地上喘氣。有人提議分工合作，但你發現合作會減少自己的收益。年長的礦工用微弱的眼神看著你...",
+                choices: [
+                    { text: "忽略他的困難，繼續獨自挖掘最多的金幣", next: 4, type: "greedy" },
+                    { text: "主動幫助年長的礦工，分享挖礦技巧", next: 5, type: "balanced" },
+                    { text: "邀請所有人一起休息，討論安全的挖礦方法", next: 6, type: "caring" }
+                ]
+            },
+            {
+                id: 2,
+                title: "暗示與誘惑",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b4d133ad-0d33-4906-afe8-26d3e756b7a5.png",
+                text: "你在礦山深處發現了一個隱藏的密室。金幣堆積如山，散發著耀眼的金色光芒。這是一個無人知曉的寶藏，足以改變你的人生。你開始幻想著用這些金幣改變一切——買房子、買車、擺脫貧困。就在你深陷幻想的時候，一聲巨大的爆炸聲傳來。礦山的天花板開始搖晃。緊接著，你聽到遠處傳來同伴們的求救聲。他們被困了。礦山正在崩塌。在這關鍵時刻，你必須做出選擇：是忽視他人的呼救，盡快裝滿金幣逃脫？還是放棄眼前的財富，去救助那些需要幫助的同伴？貪心的聲音和同情心在你的心中激烈交戰，時間只有幾秒...",
+                choices: [
+                    { text: "貪心驅使著你，立刻開始收集金幣，打算帶著寶藏逃離", next: 7, type: "greedy" },
+                    { text: "你決定先搜集一些金幣，然後加快速度去救人", next: 8, type: "balanced" },
+                    { text: "你毫不猶豫地轉身，放棄一切金幣，衝向同伴的求救聲", next: 9, type: "caring" }
+                ]
+            },
+            {
+                id: 3,
+                title: "領導的責任",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/044a8c34-c4dc-4fa5-9959-06d392cbb4b5.png",
+                text: "其他人開始跟隨你的領導。他們信任你的判斷力。一個挖掘區域看起來非常危險，但蘊含最多的黃金。支撐牆壁似乎隨時會坍塌。你需要決定是冒險還是謹慎...",
+                choices: [
+                    { text: "命令所有人進入危險區域以獲得最多金幣", next: 4, type: "greedy" },
+                    { text: "提議安全地評估風險，再決定行動", next: 5, type: "balanced" },
+                    { text: "建議設立安全措施後，只讓有經驗的人進入", next: 10, type: "caring" }
+                ]
+            },
+            {
+                id: 4,
+                title: "山崩的警告",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/ec082cc2-d8ed-4b6a-9e84-7f2b8b905aa5.png",
+                text: "突然，一陣劇烈的震動襲擊了整個礦山。伴隨著令人毛骨悚然的轟隆聲，支撐牆壁開始裂開，大量的塵埃和碎石不斷落下。這不是普通的震動，這是山崩的前兆。天花板開始搖晃，你能聽到金屬支架扭曲和斷裂的聲音。周圍的礦工開始尖叫著求救，有人被小的落石擊中，有人被困在了狹窄的通道裡。地面在你腳下搖晃，你能感受到死亡正在逼近。這一刻，你意識到你的每一個決定、你的每一份貪心，都可能導致悲劇。現在是關鍵時刻——你如何應對這場災難？",
+                choices: [
+                    { text: "恐懼佔據了你的心靈，你只想著自己，帶著金幣衝向出口", next: 101, type: "greedy" },
+                    { text: "在恐懼和責任中掙扎，你試圖幫助最近的人逃脫", next: 102, type: "balanced" },
+                    { text: "你克服了恐懼，停下來幫助每一個需要幫助的人，即使這意味著冒著更大的危險", next: 103, type: "caring" }
+                ]
+            },
+            {
+                id: 5,
+                title: "信任的建立",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/dfbfab86-504c-4d23-8cec-a39aaebe4f8b.png",
+                text: "你的善良舉動被其他礦工看到。他們開始尊重你，願意互相幫助。挖礦變得更安全、更有效率。年長的礦工恢復了精神，帶著感激的眼神看著你。一切感覺都很和諧...",
+                choices: [
+                    { text: "感到後悔，試著改變策略，獨自尋求更多財富", next: 4, type: "greedy" },
+                    { text: "滿足於現在的成果，與同伴分享經驗", next: 8, type: "balanced" },
+                    { text: "傳授所有技能，幫助更多人成功", next: 9, type: "caring" }
+                ]
+            },
+            {
+                id: 6,
+                title: "集體的力量",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/dfbfab86-504c-4d23-8cec-a39aaebe4f8b.png",
+                text: "你的提議獲得所有人支持。在你的領導下，礦工們放棄了各自為政的想法，開始進行有組織的合作。你們制定了詳細的安全計劃：定期檢查支撐結構、設立多條逃生路線、建立通訊系統。每當有人感到疲勞或害怕時，其他人都會主動幫助。這種團結的力量完全改變了礦山的氛圍。年長的礦工看著這一切，眼中閃著淚光。他說：「我在這裡挖了三十年，從未見過這樣的景象。」他決定分享一個秘密——一個隱藏在礦山深處的安全洞穴，那裡有豐富的黃金儲備，而且地質結構非常穩定。他告訴你們，這個地方只有少數老礦工知道，他之所以分享，是因為看到了你們身上的善良和團結精神。大家眼中都閃著希望的光芒。你感到一股溫暖的成就感——金幣固然重要，但人與人之間的信任和合作，似乎更加珍貴。現在，你們面臨著一個新的選擇：獨佔這個秘密以獲得最大利益，還是與整個團隊分享這份財富？",
+                choices: [
+                    { text: "獨佔這個秘密洞穴，獲得最多金幣", next: 4, type: "greedy" },
+                    { text: "與核心團隊分享，確保大家都能安全獲利", next: 8, type: "balanced" },
+                    { text: "邀請所有人一起開發這個洞穴", next: 9, type: "caring" }
+                ]
+            },
+            {
+                id: 7,
+                title: "罪惡的時刻",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b62c4c8c-e9e5-4161-8762-ad61ed152df3.png",
+                text: "你的貪心心態完全展露出來。隱藏的金幣洞穴對你的誘惑太大了。你開始不顧一切地往金幣堆裡衝去，試圖盡可能多地填滿你的背包和口袋。但同時，你聽到遠處傳來的求救聲——是那些和你一起進來的礦工。有人被落石砸傷，有人被困在崩塌的通道裡。你在金幣和人命之間掙扎。你的心開始變得沉重，良心開始譴責你。每一枚金幣都像一把刀刺向你的心，但你發現自己無法停止。你試圖用挖掘更多的金幣來麻痺自己的內疚感，但這只會讓你更加陷入道德的深淵...",
+                choices: [
+                    { text: "繼續瘋狂掘金，用貪心來淹沒良心的聲音", next: 104, type: "greedy" },
+                    { text: "帶上一些金幣後匆忙去查看發生了什麼", next: 102, type: "balanced" },
+                    { text: "立刻放下所有金幣，衝向求救的聲音", next: 103, type: "caring" }
+                ]
+            },
+            {
+                id: 8,
+                title: "英雄的誕生",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/1aa27fca-35ed-4d41-8a27-fc0a71fa16e4.png",
+                text: "山崩已經開始。你衝向被困的同伴。通過一連串驚心動魄的救援行動，你成功地一個接一個地將被困的人帶到安全的地方。當最後一個人被救出時，所有人都停下來，看著彼此，意識到他們活著——都是因為你。特別是那位被困最深的人，一位在這個地區頗有影響力的礦山經理和社區領導者。他被從一堆碎石下拉出來時，已經陷入半昏迷的狀態。但當他清醒過來，看到你站在他面前時，他的眼神充滿了感謝和敬畏。他用顫抖的聲音問你的名字，然後流著淚水握著你的手。他說：「在我最絕望的時刻，是你給了我第二次生命。我不會忘記這個恩情。」他是一個有權有勢的人，在礦業界有著廣泛的人脈和影響力。他鄭重地向你承諾，會一直幫助和支持你。這一刻，你從一個無名的礦工變成了整個社區的英雄。但現在，你面臨著一個考驗：他願意提供任何回報——金錢、職位、權力。你將如何應對這個機會？",
+                choices: [
+                    { text: "索取金錢報酬作為回報", next: 105, type: "greedy" },
+                    { text: "接受他的友誼，一起建立互信的團隊", next: 106, type: "balanced" },
+                    { text: "拒絕任何回報，只想幫助更多人", next: 107, type: "caring" }
+                ]
+            },
+            {
+                id: 9,
+                title: "救贖的時刻",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/347fc09b-a534-418a-92dd-eb0c8563456d.png",
+                text: "礦山的震動變得越來越劇烈。你看到一位年邁的礦工——那位你之前見過的老師傅，他教導了許多人如何安全挖礦——被倒塌的支架卡住了。他大聲呼救，但周圍的人都在驚慌失措地逃離。碎石不斷地落在他身上，他的聲音越來越微弱。他曾經對許多礦工說過：「在礦山裡，我們要互相照顧，因為這裡不原諒任何自私的行為。」而現在，他正在接受生死的考驗。你聽到他的喊聲，看到他絕望的眼神，知道只有你能救他。如果你現在衝向他，你可能會被落石擊中。如果你逃離，他無疑會死在這場災難中，而你的良心將永遠被折磨。天搖地動，時間不多了。這個時刻，你面臨著最終的選擇：是冒著危險回頭救人，還是為了自己的性命逃生？",
+                choices: [
+                    { text: "聽到他的求救聲，但你決定放棄，衝向出口保住自己", next: 104, type: "greedy" },
+                    { text: "鼓起勇氣回頭，小心地移開碎石，試圖救出老師傅", next: 106, type: "balanced" },
+                    { text: "毫不猶豫地衝回去，不顧危險，用全力救出老師傅", next: 107, type: "caring" }
+                ]
+            },
+            {
+                id: 10,
+                title: "智慧的領導",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/044a8c34-c4dc-4fa5-9959-06d392cbb4b5.png",
+                text: "你建立的安全系統保護了所有人。礦山沒有發生任何意外。礦山公司注意到你的能力和責任感，提議提升你為安全監督員。這是一個影響許多人生命的位置...",
+                choices: [
+                    { text: "接受職位，利用權力為自己謀取更多利益和特權", next: 105, type: "greedy" },
+                    { text: "接受職位，用它來保護所有礦工的安全和權益", next: 106, type: "balanced" },
+                    { text: "接受職位，但將大部分收益分配給有需要的人", next: 107, type: "caring" }
+                ]
+            },
+            {
+                id: 11,
+                title: "分配的困境",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/dfbfab86-504c-4d23-8cec-a39aaebe4f8b.png",
+                text: "你們成功挖到大量金幣。現在到了分配的時刻。有人提議按挖礦量分配，有人提議平分，還有人建議按需要分配。每個選擇都會改變人們對你的看法...",
+                choices: [
+                    { text: "堅持按挖礦量分配，自己拿最多", next: 108, type: "greedy" },
+                    { text: "提議公平分配給所有人", next: 109, type: "balanced" },
+                    { text: "提議優先幫助最困難的人，自己拿最少", next: 110, type: "caring" }
+                ]
+            },
+            {
+                id: 12,
+                title: "意外的發現",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/044a8c34-c4dc-4fa5-9959-06d392cbb4b5.png",
+                text: "你發現礦山下還有一個古老的地下城市遺跡。考古學家願意支付高額報酬換取發現權。但當地居民說這是他們的聖地，請求你保護它。兩邊的利益衝突困擾著你...",
+                choices: [
+                    { text: "立刻賣給考古學家，獲得巨大財富", next: 111, type: "greedy" },
+                    { text: "與考古學家和居民協商，尋求雙贏方案", next: 112, type: "balanced" },
+                    { text: "拒絕所有商業提議，幫助居民保護聖地", next: 113, type: "caring" }
+                ]
+            },
+            {
+                id: 13,
+                title: "家庭的呼喚",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b0869766-aa15-4cd7-9293-209cec248a76.png",
+                text: "經過數週的挖礦，你收到家人的來信。他們在掙扎於貧困，房子要被收回。你現在可以帶著金幣回家拯救家人。但礦山還需要你幫助建立安全系統。責任與親情互相拉扯...",
+                choices: [
+                    { text: "帶著所有金幣立刻回家，照顧自己的家人", next: 114, type: "greedy" },
+                    { text: "帶著部分金幣回家，額外寄錢給礦山的基金", next: 115, type: "balanced" },
+                    { text: "邀請家人來礦山工作，與礦山社區共同建立新生活", next: 116, type: "caring" }
+                ]
+            },
+            {
+                id: 14,
+                title: "終極的選擇",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/ec082cc2-d8ed-4b6a-9e84-7f2b8b905aa5.png",
+                text: "經過數週的挖礦活動，官方終於注意到了你們的存在。政府派遣了安全檢查員來評估礦山的狀況。檢查員警告說礦山的結構已經變得非常不穩定——多次的山崩和挖掘已經破壞了支撐結構，再進行任何挖掘活動都會造成災難性的後果。檢查員強烈建議所有人立刻撤離，在7天內，政府將關閉礦山進行全面修復。這是最後一個機會，有些貪心的礦工不願放棄最後的利益，他們密謀在官方正式關閉前進行最後一次大規模的挖礦。他們來找你，因為你已經成為了眾人的領導者。他們懇求你帶領他們進去，承諾這一次會非常快速，只需要一小時。但你知道安全檢查員的警告是非常嚴肅的。作為領導者，你必須做出決定，這個決定將影響每一個人的生命...",
+                choices: [
+                    { text: "被利益所驅使，不顧安全警告，帶領眾人進行最後的挖礦", next: 117, type: "greedy" },
+                    { text: "聽從檢查員的警告，率先撤離，並盡力勸說他人跟隨", next: 118, type: "balanced" },
+                    { text: "堅定地拒絕這個計劃，留在礦山入口確保所有人安全撤離，不讓任何人冒險", next: 119, type: "caring" }
+                ]
+            },
+            {
+                id: 101,
+                title: "孤獨富翁的終局",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你活著逃脫了，帶著金幣。但那個形象永遠改變了其他人對你的看法。你變得富有，但沒有人尊重你，沒有真正的朋友。你坐在堆滿金幣的房間裡，卻感到無比的空虛和孤獨。每個夜晚，你聽到的只是自己的呼吸聲。",
+                ending: 1,
+                bible: "有人孤單無雙，無子無兄弟，竟勞碌不息，眼目也不以財富為滿足。他說：「我勞碌，自己卻不享福，到底是為了誰呢？」這也是虛空，是極沉重的擔子。傳道書4:8",
+                reflection: "金幣無法填補失去人心的空虛。真正的財富是信任和愛。"
+            },
+            {
+                id: 102,
+                title: "悔恨的富翁",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你試圖救人，但為時已晚。你活了下來，但內心充滿後悔。你成為孤獨的富翁，因為曾經的遲疑，沒有人願意原諒你。你被永遠孤立在自己的金幣堆中。後悔的折磨比任何物質損失都更加痛楚。",
+                ending: 1,
+                bible: "我見日光之下有一件令人憂傷的禍患，就是財主積存財富，反害自己。傳道書5:13",
+                reflection: "有時候，遲到的善舉無法彌補曾經的傷害。猶豫和遲疑有最深的代價。"
+            },
+            {
+                id: 103,
+                title: "英雄的犧牲",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "在山崩中，你拼命保護每一個人。最終，你被落石擊中，失去了意識。當救援隊到達時，他們發現了你的屍體和周圍安全的人們。多年後，人們仍然記得你的名字，談論你的犧牲。你的靈魂在神的懷抱中獲得了永恆的安息。",
+                ending: 4,
+                bible: "人為朋友捨命，人的愛心沒有比這個大了。約翰福音15:13",
+                reflection: "最偉大的愛就是為朋友捨棄自己的生命。你將被永遠銘記，你的犧牲永遠不會被遺忘。"
+            },
+            {
+                id: 104,
+                title: "一無所有的富翁",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "山崩中，你未能逃脫。金幣掉落在地上，隨著你的屍體被埋入礦山深處。沒有人知道你在這裡。你的屍體永遠不會被找到。沒有人會紀念你。黑暗中，只有無盡的孤寂。",
+                ending: 2,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "貪婪的代價是一切——包括生命本身。無人紀念的終局，是最寂寞的墓碑。"
+            },
+            {
+                id: 105,
+                title: "虛偽的榮耀",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你索取報酬並獲得了金幣。這位領導者對你感到失望，停止了支持。你獲得了金錢，但失去了最有影響力的盟友。多年後，人們記得你的貪婪，而不是你的英雄舉動。你孤獨終身，被孤立在自己的金錢後面。",
+                ending: 1,
+                bible: "貪財是萬惡之根。有人因貪戀錢財而背離信仰，用許多愁苦把自己刺透了。提摩太前書6:10",
+                reflection: "一時的貪婪會摧毀永遠的機會。金錢無法購買真正的友誼和尊重。"
+            },
+            {
+                id: 106,
+                title: "祝福的生活",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你有很多親密的盟友。許多人因為你的善良而幫助你。在生活中的困難時刻，你總能得到幫助和支持。即使你沒有大富大貴，但你的生活充滿了愛、友誼和意義。你被祝福了。",
+                ending: 3,
+                bible: "我實在告訴你們，這些事你們做在我弟兄中一個最小的身上，就是做在我身上了。馬太福音25:40",
+                reflection: "真正的財富是被愛和被支持。在神的眷顧下，生命變得充足。你的選擇帶來了永恆的祝福。"
+            },
+            {
+                id: 107,
+                title: "聖人的冠冕",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你的無私行為感動了每一個人。即使你死了或失去一切，那位領導者和整個礦山社區都會永遠記得你。你的故事被傳頌，成為許多人學習的楷模。你的靈魂在神的懷抱中獲得了永恆的安息，你的愛與犧牲永遠活在人心中。",
+                ending: 4,
+                bible: "人為朋友捨命，人的愛心沒有比這個大了。約翰福音15:13",
+                reflection: "愛超越生死。真正的遺產不是金幣，而是你留在人心中的美好。你的名字將永遠被紀念。"
+            },
+            {
+                id: 108,
+                title: "財富的代價",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你獲得了最多的金幣，但其他人感到被背叛。他們開始孤立你，拒絕與你合作。你變得孤獨且被社區唾棄。多年後，你發現金錢無法彌補失去的友誼和信任。每筆金幣都像一把刀刺向你的良心。",
+                ending: 1,
+                bible: "貪財是萬惡之根。有人因貪戀錢財而背離信仰，用許多愁苦把自己刺透了。提摩太前書6:10",
+                reflection: "貪婪摧毀關係。金幣最終變成了孤獨的代價。財富無法用來購買真正的人心。"
+            },
+            {
+                id: 109,
+                title: "公平的祝福",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你的公平提議獲得所有人支持。大家開心地分享金幣和故事。這些人成為你終生的朋友和支持者。你不是最富有的，但生活充滿了愛和被尊重的感受。社區中的人們都愛你。",
+                ending: 3,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "公平帶來和諧。你因為公正而被永遠祝福。真正的富有是擁有真誠的朋友。"
+            },
+            {
+                id: 110,
+                title: "大愛的財富",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你的提議感動了所有人，特別是那些最困難的人。他們因為你的幫助得以度過難關。他們永遠會記得你，稱你為他們的救星。你雖然金幣最少，但收獲了最多的感謝和愛。",
+                ending: 3,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "真正的財富是他人的感謝和愛。你的人生被祝福了。這個世界會因為你的善良而變得更好。"
+            },
+            {
+                id: 111,
+                title: "背叛的富翁",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你賣掉了聖地。考古學家摧毀了這個地方來開採遺跡。當地居民對你充滿仇恨。雖然你獲得了巨額報酬，但整個社區都孤立你。你被富有的孤獨感折磨終身。聖地的毀滅縈繞在你的夢魘中。",
+                ending: 1,
+                bible: "貪財是萬惡之根。有人因貪戀錢財而背離信仰，用許多愁苦把自己刺透了。提摩太前書6:10",
+                reflection: "背叛聖地的代價是永遠的譴責和孤獨。沒有任何金錢值得失去靈魂的尊嚴。"
+            },
+            {
+                id: 112,
+                title: "智慧的和平",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你的協商成功了。考古學家在當地居民的監督下進行有限研究，同時保護了聖地的核心。當地居民對你的尊重和感謝是無價的。你因為智慧而獲得雙方的祝福。",
+                ending: 3,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "智慧的解決方案帶來真正的和平和祝福。平衡所有利益是最高的成就。"
+            },
+            {
+                id: 113,
+                title: "聖地的守護者",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你拒絕了巨額報酬來保護聖地。當地居民將你視為英雄。他們邀請你成為聖地的守護者。你的生活變得更有意義，雖然物質不富有，但精神充滿光輝。多年後，整個地區都記得你的犧牲和忠心。",
+                ending: 4,
+                bible: "人為朋友捨命，人的愛心沒有比這個大了。約翰福音15:13",
+                reflection: "保護聖地的決定讓你的靈魂變得聖潔。你被永遠尊敬，你的名字與聖地一起永遠被銘記。"
+            },
+            {
+                id: 114,
+                title: "失落的團結",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b55dee7e-2a42-4c09-bfc0-082dba94b5a8.png",
+                text: "你帶著金幣回家照顧家人。但留在礦山的人感到被拋棄。安全系統的建立失敗了，後來發生了一次嚴重事故。許多人受傷。你帶著無法擺脫的內疚度過餘生，知道你的離開導致了悲劇。",
+                ending: 1,
+                bible: "貪財是萬惡之根。有人因貪戀錢財而背離信仰，用許多愁苦把自己刺透了。提摩太前書6:10",
+                reflection: "自私的選擇帶來無盡的內疚和失落。照顧一個家庭卻失去了許多生命，這是最沉重的代價。"
+            },
+            {
+                id: 115,
+                title: "平衡的愛",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你帶著部分金幣回家幫助家人，同時也支持了礦山的發展。你成為家人和礦山社區之間的橋樑。兩邊的人都感謝你。你的人生在關愛和責任中找到了完美的平衡。",
+                ending: 3,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "平衡的愛讓你在兩個世界中都被祝福。責任與親情的完美結合帶來永恆的祝福。"
+            },
+            {
+                id: 116,
+                title: "新生活的起點",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你邀請家人來礦山工作。他們成為礦山社區的一部分。全家人一起工作、一起成長、一起被愛。你建立了一個充滿愛和信任的新家族。整個社區都因為你的決定而變得更強大、更充滿希望。",
+                ending: 4,
+                bible: "人為朋友捨命，人的愛心沒有比這個大了。約翰福音15:13",
+                reflection: "家人的團聚和社區的融合帶來永恆的祝福和安息。你不僅拯救了家人，還拯救了整個社區。"
+            },
+            {
+                id: 117,
+                title: "貪心的代償",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/b62c4c8c-e9e5-4161-8762-ad61ed152df3.png",
+                text: "礦山在你們進入後不久就發生了致命山崩。許多人因為你的決定而喪生。你也在其中。沒有人會紀念你，只會記得你導致的悲劇。無數家庭因為你的貪心而破裂。",
+                ending: 2,
+                bible: "貪財是萬惡之根。有人因貪戀錢財而背離信仰，用許多愁苦把自己刺透了。提摩太前書6:10",
+                reflection: "無視安全警告的貪心導致集體悲劇。無人追悼的結局，是最寂寞的墓碑。歷史將記住你的過錯。"
+            },
+            {
+                id: 118,
+                title: "智慧的逃脫",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/77862d8d-f20a-4cfc-84e5-57dec2259c93.png",
+                text: "你率先聽從檢查員的警告並安全撤離。你的勇氣說服許多人跟隨你。雖然你沒有得到最後的金幣，但你救了許多人的生命。人們永遠感謝你的領導力和責任感。",
+                ending: 3,
+                bible: "人若賺得全世界，賠上自己的生命，有甚麼益處呢？人還能拿甚麼換生命呢？馬太福音16:26",
+                reflection: "放棄最後的貪心，卻得到了最多人的感謝和尊敬。真正的領導者保護人民，而不是利用他們。"
+            },
+            {
+                id: 119,
+                title: "英雄的最後時刻",
+                image: "https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/8ea2475f-339d-499e-9a22-4fcadb988a22.png",
+                text: "你堅定地留下來確保每一個人都安全撤離。當最後一個人離開時，礦山再次發生山崩。你被落石擊中。當人們意識到你的犧牲時，他們淚流滿面。你的名字被永遠銘記，你被視為最偉大的英雄。你的靈魂在神聖的光芒中獲得永恆的安息。",
+                ending: 4,
+                bible: "人為朋友捨命，人的愛心沒有比這個大了。約翰福音15:13",
+                reflection: "最後的犧牲帶來最永恆的紀念。你的愛永遠活在人心中。你是真正的英雄，你的靈魂得到了永恆的平安。"
+            }
+        ];
+
+        let currentScene = 0;
+        let coinsCollected = 0;
+        let helpCount = 0;
+        let sceneCount = 0;
+
+        const bgColors = [
+            'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+            'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+            'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+            'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+            'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)',
+            'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+            'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+            'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
+            'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)',
+            'linear-gradient(135deg, #fbc2eb 0%, #a6c0fe 100%)',
+            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+        ];
+
+        function generateBackground(sceneId) {
+            document.getElementById('background').style.background = bgColors[sceneId % bgColors.length];
+        }
+
+        function updateCoins(amount) {
+            coinsCollected += amount;
+            document.getElementById('coinCounter').textContent = `🪙 ${coinsCollected}`;
+        }
+
+        function updateHearts(amount) {
+            helpCount += amount;
+            document.getElementById('hearts').textContent = `❤️ ${helpCount}`;
+        }
+
+        function updateProgress() {
+            sceneCount++;
+            document.getElementById('progress').textContent = `進度: ${sceneCount}/14`;
+        }
+
+        function displayScene(sceneId) {
+            const scene = gameData.find(s => s.id === sceneId);
+            if (!scene) return;
+
+            const content = document.getElementById('content');
+            generateBackground(sceneId);
+
+            if (!scene.ending) {
+                updateProgress();
+            }
+
+            let html = `<div class="scene-transition"><div class="scene-number">第 ${sceneId < 100 ? sceneId + 1 : '結局'} 幕</div><h1>${scene.title}</h1>`;
+
+            if (scene.ending) {
+                html += `
+                    <div class="ending-screen">
+                        <div class="ending-image-container">
+                            <div class="ending-icon" style="background-image: url('${scene.image}');"></div>
+                        </div>
+                        <div class="ending-content-container">
+                            <div class="ending-title">${scene.title}</div>
+                            <div class="ending-content">${scene.text}</div>
+                            <div class="bible-verse">${scene.bible}</div>
+                            <div class="ending-reflection">"${scene.reflection}"</div>
+                            <button class="restart-btn" onclick="location.reload()">🔄 重新開始遊戲</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `<div class="scene-container"><div class="story-image" style="background-image: url('${scene.image}');"></div><div class="story-text">${scene.text}</div></div><div class="choices">`;
+                scene.choices.forEach(choice => {
+                    html += `<button class="choice-btn" onclick="selectChoice(${choice.next}, '${choice.type}')">${choice.text}</button>`;
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+            content.innerHTML = html;
+            content.scrollTop = 0;
+        }
+
+        function selectChoice(nextSceneId, choiceType) {
+            if (choiceType === 'greedy') updateCoins(3);
+            else if (choiceType === 'balanced') { updateCoins(2); updateHearts(1); }
+            else if (choiceType === 'caring') { updateCoins(1); updateHearts(2); }
+
+            currentScene = nextSceneId;
+            displayScene(nextSceneId);
+        }
+
+        displayScene(0);
+        
+        // Auto-save game state to localStorage (optional feature)
+        window.addEventListener('beforeunload', function() {
+            if (currentScene > 0) {
+                localStorage.setItem('gameProgress', JSON.stringify({
+                    scene: currentScene,
+                    coins: coinsCollected,
+                    hearts: helpCount,
+                    sceneCount: sceneCount
+                }));
+            }
+        });
+    </script>
+</body>
+</html>
